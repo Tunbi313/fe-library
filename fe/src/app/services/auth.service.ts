@@ -19,10 +19,12 @@ export interface AuthResponse {
   username: string;
   is_staff: boolean;
   access_token: string;
+  id: number;
   email?: string;
 }
 
 export interface User {
+  id: number;
   username: string;
   email: string;
   is_staff: boolean;
@@ -85,6 +87,7 @@ export class AuthService {
     localStorage.setItem("access_token", response.access);
     localStorage.setItem("refresh_token", response.refresh);
     const user: User = {
+      id: response.id,
       username: response.username,
       email: response.email || "",
       is_staff: response.is_staff,

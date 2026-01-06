@@ -53,6 +53,8 @@ export class ManagementComponent implements OnInit {
   selectedBookId: number = 0;
   selectedDueDate: string = "";
   borrowerName: string = "";
+  borrowerEmail: string = "";
+  selectedMemberId: number | null = null;
   private readonly userServiceUrl = "http://localhost:8000/users/";
 
   constructor(
@@ -206,6 +208,20 @@ export class ManagementComponent implements OnInit {
   }
 
   // Borrow methods
+  onMemberSelect(memberId: number | string | null): void {
+    const id = Number(memberId);
+    if (!id || isNaN(id)) {
+      this.selectedMemberId = null;
+      return;
+    }
+    this.selectedMemberId = id;
+    const member = this.members.find((m) => m.id === id);
+    if (member) {
+      this.borrowerName = member.name || this.borrowerName;
+      this.borrowerEmail = member.email || this.borrowerEmail;
+    }
+  }
+
   getAvailableBooks(): Book[] {
     return this.books.filter((b) => b.available_quantity > 0);
   }
@@ -232,11 +248,21 @@ export class ManagementComponent implements OnInit {
       return;
     }
 
-    // Validate borrower name
-    if (!this.borrowerName || this.borrowerName.trim() === "") {
-      alert("Vui lòng nhập tên người mượn sách");
+    // BẮT BUỘC: phải chọn thành viên để có user_id và email
+    if (!this.selectedMemberId) {
+      alert("Vui lòng chọn thành viên mượn sách ở mục 'Chọn thành viên'.");
       return;
     }
+
+    const member = this.members.find((m) => m.id === this.selectedMemberId);
+    if (!member) {
+      alert("Không tìm thấy thông tin thành viên. Vui lòng tải lại danh sách thành viên.");
+      return;
+    }
+
+    // Tự động điền tên và email từ user service
+    this.borrowerName = member.name;
+    this.borrowerEmail = member.email;
 
     // Validate due date
     if (!this.selectedDueDate) {
@@ -257,7 +283,19 @@ export class ManagementComponent implements OnInit {
       this.borrowerName
     );
 
-    this.libraryService.borrowBook(id, dueDate, this.borrowerName.trim(), true).subscribe({
+    const trimmedEmail = this.borrowerEmail?.trim() || undefined;
+    const userId = this.selectedMemberId || undefined;
+
+    this.libraryService
+      .borrowBook(
+        id,
+        dueDate,
+        this.borrowerName.trim(),
+        true,
+        trimmedEmail,
+        userId
+      )
+      .subscribe({
       next: (record) => {
         this.loading = false;
         console.log("✅ [ManagementComponent] Borrow successful:", record);
@@ -265,6 +303,8 @@ export class ManagementComponent implements OnInit {
         // Reset form
         this.selectedBookId = 0;
         this.borrowerName = "";
+        this.borrowerEmail = "";
+        this.selectedMemberId = null;
         this.setDefaultDueDate(); // Reset to default (1 day from now)
         // Reload books to update available quantity
         this.libraryService.loadBooks();

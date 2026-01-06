@@ -27,6 +27,7 @@ export class BookComponent implements OnInit {
   borrowerName = "";
   dueDate = "";
   borrowerEmail = "";
+  borrowerId: number | null = null;
 
   constructor(
     private libraryService: LibraryService,
@@ -68,6 +69,7 @@ export class BookComponent implements OnInit {
 
     this.borrowerName = user.username;
     this.borrowerEmail = user.email || "";
+    this.borrowerId = user.id;
     this.selectedBook = this.books.find((b) => b.id === bookId) || null;
     this.dueDate = this.getDefaultDueDate();
     this.showBorrowModal = true;
@@ -77,7 +79,14 @@ export class BookComponent implements OnInit {
     if (!this.selectedBook) return;
     const isoDue = new Date(this.dueDate).toISOString();
     this.libraryService
-      .borrowBook(this.selectedBook.id, isoDue, this.borrowerName, false, this.borrowerEmail)
+      .borrowBook(
+        this.selectedBook.id,
+        isoDue,
+        this.borrowerName,
+        false,                   // user request -> PENDING
+        this.borrowerEmail,
+        this.borrowerId ?? undefined // gửi lên user_id để backend dò email chính xác
+      )
       .subscribe({
         next: () => {
           this.showBorrowModal = false;

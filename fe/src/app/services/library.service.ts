@@ -129,7 +129,14 @@ export class LibraryService {
   }
 
   // Borrow API
-  borrowBook(bookId: number, dueDate?: string, borrowerName?: string, isAdmin?: boolean, borrowerEmail?: string): Observable<BorrowRecord> {
+  borrowBook(
+    bookId: number,
+    dueDate?: string,
+    borrowerName?: string,
+    isAdmin?: boolean,
+    borrowerEmail?: string,
+    userId?: number
+  ): Observable<BorrowRecord> {
     console.log("🔍 [LibraryService] Borrowing book ID:", bookId);
     console.log("🔍 [LibraryService] Due Date:", dueDate);
     console.log("🔍 [LibraryService] Borrower Name:", borrowerName);
@@ -149,6 +156,9 @@ export class LibraryService {
     }
     if (borrowerEmail) {
       requestBody.borrower_email = borrowerEmail;
+    }
+    if (userId) {
+      requestBody.user_id = userId;
     }
     if (isAdmin !== undefined) {
       requestBody.is_admin = isAdmin;
